@@ -1,7 +1,4 @@
-# Capturas que faltan
 
-Toma cada consulta en RelaX (con `relax/grupo.txt` cargado) y guarda la captura con el **árbol y el
-resultado** visibles, con estos nombres exactos (así las enlazan `algebra.md` y tu archivo de integrante):
 
 | Archivo | Consulta |
 |---|---|
