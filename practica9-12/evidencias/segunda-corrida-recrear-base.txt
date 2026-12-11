@@ -1,0 +1,108 @@
+== Recreando base de datos 'gestorix' desde cero (2026-12-11 02:08:41 UTC) ==
+DROP DATABASE
+CREATE DATABASE
+== Cargando esquema plano y datos iniciales ==
+CREATE TABLE
+INSERT 0 90
+== Aplicando migracion 001-normalizar-horario-plano.sql ==
+BEGIN
+CREATE TABLE
+INSERT 0 2
+CREATE TABLE
+INSERT 0 2
+CREATE TABLE
+INSERT 0 12
+CREATE TABLE
+INSERT 0 3
+CREATE TABLE
+INSERT 0 19
+CREATE TABLE
+INSERT 0 5
+CREATE TABLE
+INSERT 0 30
+CREATE TABLE
+INSERT 0 90
+CREATE TABLE
+INSERT 0 27
+CREATE VIEW
+DO
+CREATE SCHEMA
+ALTER TABLE
+COMMIT
+== Aplicando migracion 002-roles-y-vistas.sql ==
+BEGIN
+DO
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE VIEW
+GRANT
+CREATE VIEW
+GRANT
+CREATE VIEW
+GRANT
+GRANT
+COMMIT
+== Aplicando migracion 003-historico-lote.sql ==
+BEGIN
+CREATE TABLE
+GRANT
+GRANT
+COMMIT
+== Aplicando migracion 004-rendimiento-100k.sql ==
+BEGIN
+CREATE TABLE
+INSERT 0 120000
+CREATE INDEX
+ANALYZE
+GRANT
+COMMIT
+== Aplicando migracion 005-disparadores-proyecto.sql ==
+BEGIN
+ALTER TABLE
+UPDATE 19
+CREATE TABLE
+GRANT
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+COMMIT
+== Aplicando migracion 006-procedimientos-y-permisos.sql ==
+BEGIN
+CREATE PROCEDURE
+CREATE PROCEDURE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+COMMIT
+== Conteo de renglones por tabla ==
+          tabla          | filas  
+-------------------------+--------
+ carrera                 |      2
+ periodo                 |      2
+ materia                 |     12
+ seriacion               |      3
+ profesor                |     19
+ bloque                  |      5
+ oferta                  |     30
+ sesion                  |     90
+ cupo                    |     27
+ cupo_historico          |      0
+ auditoria_cupo          |      0
+ registro_solicitud_100k | 120000
+ antes.horario_plano     |     90
+
+== Base recreada correctamente ==
