@@ -6,3 +6,4 @@ SELECT DISTINCT
   FROM oferta o
  WHERE o.periodo = '27/1'
  ORDER BY edificio, salon;
+SELECT * FROM tabla_inexistente_para_prueba_ci;
