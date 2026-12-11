@@ -47,7 +47,10 @@ The workflow `.github/workflows/ci-practica9-12.yml` runs automatically on every
 
   ![Failed CI Pull Request #14](../evidencias/ci-pr-fallido.jpg)
 
-- **Passed Pull Request (approved and merged to `main`):** [PR #N — Practica 9-12](https://github.com/pablo140706/Catscoms/pull/N) *(David: replace `N` with the final PR number and attach `evidencias/ci-pr-aprobado.png` if needed).*
+- **Passed Pull Request (approved and merged to `main`):** [PR #15 — Practica 9-12](https://github.com/pablo140706/Catscoms/pull/15) (`practica9-12` → `main`, all checks passed).
+
+  ![Passed CI Pull Request #15](../evidencias/ci-pr-aprobado.jpg)
+  
 ## Generative AI Declaration
 
 In accordance with the assignment guidelines, the team declares the use of generative AI assistance (**Antigravity**) for drafting SQL migrations, test scripts, Docker/GitHub Actions configuration, and Markdown documentation structure. All SQL statements, `EXPLAIN ANALYZE` plans, row counts, MariaDB portability checks, and trigger/procedure assertions were executed directly against real PostgreSQL 17 and MariaDB 11 instances, and the reported results correspond verbatim to the outputs produced by those database engines.
