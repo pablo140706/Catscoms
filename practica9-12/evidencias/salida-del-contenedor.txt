@@ -1,0 +1,1030 @@
+======================================================================
+Gestorix · Practicas 9, 10, 11 y 12 · 2026-12-11 02:14:37 UTC
+======================================================================
+== Recreando base de datos 'gestorix' desde cero (2026-12-11 02:14:37 UTC) ==
+DROP DATABASE
+CREATE DATABASE
+== Cargando esquema plano y datos iniciales ==
+CREATE TABLE
+INSERT 0 90
+== Aplicando migracion 001-normalizar-horario-plano.sql ==
+BEGIN
+CREATE TABLE
+INSERT 0 2
+CREATE TABLE
+INSERT 0 2
+CREATE TABLE
+INSERT 0 12
+CREATE TABLE
+INSERT 0 3
+CREATE TABLE
+INSERT 0 19
+CREATE TABLE
+INSERT 0 5
+CREATE TABLE
+INSERT 0 30
+CREATE TABLE
+INSERT 0 90
+CREATE TABLE
+INSERT 0 27
+CREATE VIEW
+psql:/migraciones/001-normalizar-horario-plano.sql:181: NOTICE:  Sin pérdida: las 90 filas de horario_plano salen igual al reunir las tablas nuevas (faltan 0, sobran 0).
+DO
+CREATE SCHEMA
+ALTER TABLE
+COMMIT
+== Aplicando migracion 002-roles-y-vistas.sql ==
+BEGIN
+DO
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE VIEW
+GRANT
+CREATE VIEW
+GRANT
+CREATE VIEW
+GRANT
+GRANT
+COMMIT
+== Aplicando migracion 003-historico-lote.sql ==
+BEGIN
+CREATE TABLE
+GRANT
+GRANT
+COMMIT
+== Aplicando migracion 004-rendimiento-100k.sql ==
+BEGIN
+CREATE TABLE
+INSERT 0 120000
+CREATE INDEX
+ANALYZE
+GRANT
+COMMIT
+== Aplicando migracion 005-disparadores-proyecto.sql ==
+BEGIN
+ALTER TABLE
+UPDATE 19
+CREATE TABLE
+GRANT
+CREATE FUNCTION
+psql:/migraciones/005-disparadores-proyecto.sql:68: NOTICE:  trigger "tg_seriacion_sin_ciclos" for relation "seriacion" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/migraciones/005-disparadores-proyecto.sql:115: NOTICE:  trigger "tg_auditoria_cupo" for relation "cupo" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/migraciones/005-disparadores-proyecto.sql:150: NOTICE:  trigger "tg_mantener_total_ofertas" for relation "oferta" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+COMMIT
+== Aplicando migracion 006-procedimientos-y-permisos.sql ==
+BEGIN
+CREATE PROCEDURE
+CREATE PROCEDURE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+COMMIT
+== Conteo de renglones por tabla ==
+          tabla          | filas  
+-------------------------+--------
+ carrera                 |      2
+ periodo                 |      2
+ materia                 |     12
+ seriacion               |      3
+ profesor                |     19
+ bloque                  |      5
+ oferta                  |     30
+ sesion                  |     90
+ cupo                    |     27
+ cupo_historico          |      0
+ auditoria_cupo          |      0
+ registro_solicitud_100k | 120000
+ antes.horario_plano     |     90
+
+== Base recreada correctamente ==
+
+======================================================================
+PARTE 3 · CONSULTAS SQL SOBRE GESTORIX (27 CONSULTAS)
+======================================================================
+
+----------------------------------------------------------------------
+01 · Proyeccion, duplicados y orden (DISTINCT)
+Pregunta: ¿Que combinaciones distintas de edificio y salon se utilizan en el periodo 27/1?
+----------------------------------------------------------------------
+   edificio   |   salon   
+--------------+-----------
+ 1            | 007
+ 1            | 206
+ Sin edificio | Sin salon
+(3 rows)
+
+
+----------------------------------------------------------------------
+02 · Proyeccion, duplicados y orden (ORDER BY multicolumna)
+Pregunta: ¿Que profesores tienen evaluacion en MisProfesores, ordenados por calidad descendente, dificultad ascendente y nombre?
+----------------------------------------------------------------------
+               nombre               | mp_calidad | mp_dificultad | mp_recomiendan 
+------------------------------------+------------+---------------+----------------
+ SANCHEZ MORENO ADRIANA DE LA P     |        9.4 |           0.9 |           94.0
+ FLORES FUENTES NARIA ADRIANA       |        9.2 |           4.2 |           94.0
+ LEAL PACHECO CHRISTIAN RENE        |        8.7 |           2.7 |          100.0
+ VIVEROS VELA KARINA                |        8.3 |           3.6 |           86.0
+ CASTILLO MARRUFO JUAN ANTONIO      |        8.2 |           3.9 |           86.0
+ VAZQUEZ GONZALEZ LEONOR            |        8.0 |           3.3 |           91.0
+ GUZMAN AGUILAR FLORENCIO           |        7.9 |           1.6 |           85.0
+ RODRIGUEZ VILLARREAL JOSE GREGORIO |        7.8 |           4.0 |           75.0
+ TECLA PARRA ROBERTO                |        7.2 |           1.5 |           79.0
+ ALMAZAN FARFAN ROCIO               |        7.1 |           4.2 |           66.0
+ FIGUEROA DEL PRADO FELIPE DE JESUS |        7.0 |           3.6 |           63.0
+ DORANTES VILLA CLAUDIA JISELA      |        6.7 |           3.1 |           57.0
+ SALINAS HERNANDEZ ENCARNACION      |        6.6 |           5.7 |           54.0
+ DURÀN CAMARILLO EDMUNDO RENÈ       |        6.4 |           3.8 |           61.0
+ REYES BERMEJO TLATOANI DE JESUS    |        6.4 |           5.2 |           48.0
+ HERRERA YAÑEZ CRISPIN              |        5.9 |           4.1 |           45.0
+ RESENDIZ MUÑOZ ROCIO               |        5.8 |           5.1 |           43.0
+ BAUTISTA ROSALES SANDRA IVETTE     |        4.9 |           3.8 |           35.0
+(18 rows)
+
+
+----------------------------------------------------------------------
+03 · Condiciones (LIKE)
+Pregunta: ¿Que materias contienen "Cálculo" o "programación" en su nombre y a que semestre pertenecen?
+----------------------------------------------------------------------
+ clave |           nombre            | semestre | creditos 
+-------+-----------------------------+----------+----------
+ C101  | Fundamentos de programación |        1 |      7.5
+ C103  | Cálculo                     |        1 |      7.5
+ C203  | Cálculo aplicado            |        2 |      7.5
+(3 rows)
+
+
+----------------------------------------------------------------------
+04 · Condiciones (BETWEEN e IN)
+Pregunta: ¿Que ofertas en 27/1 corresponden a materias con 7.5 a 10.5 creditos cuya clave este en C102, C202 o C204?
+----------------------------------------------------------------------
+ grupo | clave |            nombre            | creditos |           profesor            
+-------+-------+------------------------------+----------+-------------------------------
+ 1CM1  | C102  | Matemáticas discretas        |     10.5 | VAZQUEZ GONZALEZ LEONOR
+ 2CM1  | C202  | Álgebra lineal               |      9.0 | GUZMAN AGUILAR FLORENCIO
+ 2CM1  | C204  | Mecánica y electromagnetismo |     10.5 | SALINAS HERNANDEZ ENCARNACION
+(3 rows)
+
+
+----------------------------------------------------------------------
+05 · Condiciones (manejo correcto de NULL)
+Pregunta: ¿Que ofertas del periodo 27/1 no tienen salon asignado (IS NULL) y como se muestra con COALESCE?
+----------------------------------------------------------------------
+ oferta_id | grupo | materia |              profesor              | edificio | salon_mostrado 
+-----------+-------+---------+------------------------------------+----------+----------------
+        19 | 1CM8  | C103    | FLORES FUENTES NARIA ADRIANA       | null     | SIN ASIGNAR
+        26 | 8BM1  | B801    | DURÀN CAMARILLO EDMUNDO RENÈ       | null     | SIN ASIGNAR
+        27 | 8BM1  | B801    | FIGUEROA DEL PRADO FELIPE DE JESUS | null     | SIN ASIGNAR
+        28 | 8BM1  | B801    | RESENDIZ MUÑOZ ROCIO               | null     | SIN ASIGNAR
+        29 | 8BM2  | B801    | ALMAZAN FARFAN ROCIO               | null     | SIN ASIGNAR
+        30 | 8BM2  | B801    | BAUTISTA ROSALES SANDRA IVETTE     | null     | SIN ASIGNAR
+(6 rows)
+
+
+----------------------------------------------------------------------
+06 · Funciones agregadas (efecto de NULL)
+Pregunta: ¿Cuantos profesores hay en total frente a cuantos tienen calidad en MisProfesores, y cual es su promedio real vs tratando NULL como 0?
+----------------------------------------------------------------------
+ total_profesores | con_calidad_mp | sin_calidad_mp | promedio_ignora_null | promedio_con_cero | min_calidad | max_calidad 
+------------------+----------------+----------------+----------------------+-------------------+-------------+-------------
+               19 |             18 |              1 |                 7.31 |              6.92 |         4.9 |         9.4
+(1 row)
+
+
+----------------------------------------------------------------------
+07 · Funciones agregadas (SUM, AVG, MIN, MAX)
+Pregunta: ¿Cual es el cupo total, el total de inscritos, el promedio, minimo y maximo de cupo por registro en el periodo 27/1?
+----------------------------------------------------------------------
+ total_registros_cupo | suma_cupo | suma_inscritos | balance_disponibles | promedio_inscritos | min_inscritos | max_inscritos 
+----------------------+-----------+----------------+---------------------+--------------------+---------------+---------------
+                   14 |       508 |            480 |                  28 |              34.29 |            13 |            39
+(1 row)
+
+
+----------------------------------------------------------------------
+08 · Agrupacion (GROUP BY con HAVING vs WHERE)
+Pregunta: En el periodo 27/1 (filtro WHERE), ¿que materias tienen mas de una oferta registrada (filtro HAVING)?
+----------------------------------------------------------------------
+ materia |       nombre        | ofertas_en_27_1 | grupos_distintos 
+---------+---------------------+-----------------+------------------
+ B801    | Trabajo terminal II |               5 |                2
+ C103    | Cálculo             |               2 |                2
+(2 rows)
+
+
+----------------------------------------------------------------------
+09 · Agrupacion (GROUP BY con HAVING en cupos)
+Pregunta: ¿Que grupos y periodos tienen un total acumulado de inscritos estrictamente mayor que su cupo total?
+----------------------------------------------------------------------
+ periodo | grupo | cupo_total | inscritos_total | sobrecupo_neto 
+---------+-------+------------+-----------------+----------------
+ 27/1    | 2CM1  |        216 |             218 |              2
+(1 row)
+
+
+----------------------------------------------------------------------
+10 · Agrupacion (GROUP BY con HAVING sobre profesores)
+Pregunta: ¿Que profesores tienen al menos 2 ofertas entre 26/2 y 27/1 y en cuantos periodos distintos aparecen?
+----------------------------------------------------------------------
+ id |             nombre             | total_ofertas | periodos_distintos 
+----+--------------------------------+---------------+--------------------
+  9 | GUZMAN AGUILAR FLORENCIO       |             3 |                  2
+ 12 | RESENDIZ MUÑOZ ROCIO           |             3 |                  2
+  2 | ARREDONDO SANCHEZ ANA LAURA    |             2 |                  2
+  4 | CASTILLO MARRUFO JUAN ANTONIO  |             2 |                  2
+  8 | FLORES FUENTES NARIA ADRIANA   |             2 |                  1
+ 15 | SALINAS HERNANDEZ ENCARNACION  |             2 |                  2
+ 16 | SANCHEZ MORENO ADRIANA DE LA P |             2 |                  2
+ 17 | TECLA PARRA ROBERTO            |             2 |                  2
+ 19 | VIVEROS VELA KARINA            |             2 |                  2
+(9 rows)
+
+
+----------------------------------------------------------------------
+11 · Reunion (INNER JOIN)
+Pregunta: ¿Que materias tienen un requisito de seriacion y cual es el nombre de ambas materias?
+----------------------------------------------------------------------
+ clave_materia |             materia              | clave_requisito |          requisito          
+---------------+----------------------------------+-----------------+-----------------------------
+ C201          | Algoritmos y estructura de datos | C101            | Fundamentos de programación
+ C202          | Álgebra lineal                   | C104            | Análisis vectorial
+ C203          | Cálculo aplicado                 | C103            | Cálculo
+(3 rows)
+
+
+----------------------------------------------------------------------
+12 · Reunion (LEFT JOIN vs INNER JOIN)
+Pregunta: ¿Todas las materias de ISC y su requisito previo (si lo tienen), mostrando las que una reunion interna perderia?
+----------------------------------------------------------------------
+ clave |             materia              | semestre | requisito |      nombre_requisito       
+-------+----------------------------------+----------+-----------+-----------------------------
+ C101  | Fundamentos de programación      |        1 | null      | null
+ C102  | Matemáticas discretas            |        1 | null      | null
+ C103  | Cálculo                          |        1 | null      | null
+ C104  | Análisis vectorial               |        1 | null      | null
+ C105  | Comunicación oral y escrita      |        1 | null      | null
+ C201  | Algoritmos y estructura de datos |        2 | C101      | Fundamentos de programación
+ C202  | Álgebra lineal                   |        2 | C104      | Análisis vectorial
+ C203  | Cálculo aplicado                 |        2 | C103      | Cálculo
+ C204  | Mecánica y electromagnetismo     |        2 | null      | null
+ C205  | Ingeniería, ética y sociedad     |        2 | null      | null
+ C206  | Fundamentos económicos           |        2 | null      | null
+(11 rows)
+
+
+----------------------------------------------------------------------
+13 · Reunion (Self-join de una tabla consigo misma)
+Pregunta: ¿Que pares distintos de profesores comparten exactamente el mismo periodo, grupo y materia (co-asesores)?
+----------------------------------------------------------------------
+ periodo | grupo | materia |             profesor_1             |             profesor_2             
+---------+-------+---------+------------------------------------+------------------------------------
+ 27/1    | 8BM1  | B801    | DURÀN CAMARILLO EDMUNDO RENÈ       | FIGUEROA DEL PRADO FELIPE DE JESUS
+ 27/1    | 8BM1  | B801    | DURÀN CAMARILLO EDMUNDO RENÈ       | RESENDIZ MUÑOZ ROCIO
+ 27/1    | 8BM1  | B801    | FIGUEROA DEL PRADO FELIPE DE JESUS | RESENDIZ MUÑOZ ROCIO
+ 27/1    | 8BM2  | B801    | ALMAZAN FARFAN ROCIO               | BAUTISTA ROSALES SANDRA IVETTE
+(4 rows)
+
+
+----------------------------------------------------------------------
+14 · Reunion (tres o mas tablas)
+Pregunta: ¿Cual es el detalle completo (carrera, materia, profesor, cupo y disponibles) del grupo 2CM1 en el periodo 27/1?
+----------------------------------------------------------------------
+ carrera | clave |             materia              |           profesor            | edificio | salon | cupo | inscritos | disponibles 
+---------+-------+----------------------------------+-------------------------------+----------+-------+------+-----------+-------------
+ ISC     | C201  | Algoritmos y estructura de datos | TECLA PARRA ROBERTO           | 1        | 007   |   36 |        36 |           0
+ ISC     | C202  | Álgebra lineal                   | GUZMAN AGUILAR FLORENCIO      | 1        | 007   |   36 |        39 |          -3
+ ISC     | C203  | Cálculo aplicado                 | VIVEROS VELA KARINA           | 1        | 007   |   36 |        36 |           0
+ ISC     | C204  | Mecánica y electromagnetismo     | SALINAS HERNANDEZ ENCARNACION | 1        | 007   |   36 |        33 |           3
+ ISC     | C205  | Ingeniería, ética y sociedad     | ARREDONDO SANCHEZ ANA LAURA   | 1        | 007   |   36 |        37 |          -1
+ ISC     | C206  | Fundamentos económicos           | CASTILLO MARRUFO JUAN ANTONIO | 1        | 007   |   36 |        37 |          -1
+(6 rows)
+
+
+----------------------------------------------------------------------
+15 · Operaciones de conjuntos (UNION)
+Pregunta: ¿Que profesores imparten clase en 27/1 o tienen calidad >= 9.0 en MisProfesores (sin duplicados)?
+----------------------------------------------------------------------
+ id |               nombre               
+----+------------------------------------
+  1 | ALMAZAN FARFAN ROCIO
+  2 | ARREDONDO SANCHEZ ANA LAURA
+  3 | BAUTISTA ROSALES SANDRA IVETTE
+  4 | CASTILLO MARRUFO JUAN ANTONIO
+  6 | DURÀN CAMARILLO EDMUNDO RENÈ
+  7 | FIGUEROA DEL PRADO FELIPE DE JESUS
+  8 | FLORES FUENTES NARIA ADRIANA
+  9 | GUZMAN AGUILAR FLORENCIO
+ 12 | RESENDIZ MUÑOZ ROCIO
+ 14 | RODRIGUEZ VILLARREAL JOSE GREGORIO
+ 15 | SALINAS HERNANDEZ ENCARNACION
+ 16 | SANCHEZ MORENO ADRIANA DE LA P
+ 17 | TECLA PARRA ROBERTO
+ 18 | VAZQUEZ GONZALEZ LEONOR
+ 19 | VIVEROS VELA KARINA
+(15 rows)
+
+
+----------------------------------------------------------------------
+16 · Operaciones de conjuntos (EXCEPT e INTERSECT)
+Pregunta: ¿Que materias se ofertaron en 27/1 pero NO en 26/2 (EXCEPT) y cuales se ofertaron en ambos (INTERSECT)?
+----------------------------------------------------------------------
+           conjunto            | clave |              nombre              
+-------------------------------+-------+----------------------------------
+ En ambos periodos (INTERSECT) | C101  | Fundamentos de programación
+ En ambos periodos (INTERSECT) | C102  | Matemáticas discretas
+ En ambos periodos (INTERSECT) | C103  | Cálculo
+ En ambos periodos (INTERSECT) | C104  | Análisis vectorial
+ En ambos periodos (INTERSECT) | C105  | Comunicación oral y escrita
+ En ambos periodos (INTERSECT) | C201  | Algoritmos y estructura de datos
+ En ambos periodos (INTERSECT) | C202  | Álgebra lineal
+ En ambos periodos (INTERSECT) | C203  | Cálculo aplicado
+ En ambos periodos (INTERSECT) | C204  | Mecánica y electromagnetismo
+ En ambos periodos (INTERSECT) | C205  | Ingeniería, ética y sociedad
+ En ambos periodos (INTERSECT) | C206  | Fundamentos económicos
+ Solo en 27/1 (EXCEPT)         | B801  | Trabajo terminal II
+(12 rows)
+
+
+----------------------------------------------------------------------
+17 · Subconsultas en WHERE (escalar de una sola fila)
+Pregunta: ¿Que profesores superan el promedio general de calidad en MisProfesores?
+----------------------------------------------------------------------
+               nombre               | mp_calidad | mp_dificultad 
+------------------------------------+------------+---------------
+ SANCHEZ MORENO ADRIANA DE LA P     |        9.4 |           0.9
+ FLORES FUENTES NARIA ADRIANA       |        9.2 |           4.2
+ LEAL PACHECO CHRISTIAN RENE        |        8.7 |           2.7
+ VIVEROS VELA KARINA                |        8.3 |           3.6
+ CASTILLO MARRUFO JUAN ANTONIO      |        8.2 |           3.9
+ VAZQUEZ GONZALEZ LEONOR            |        8.0 |           3.3
+ GUZMAN AGUILAR FLORENCIO           |        7.9 |           1.6
+ RODRIGUEZ VILLARREAL JOSE GREGORIO |        7.8 |           4.0
+(8 rows)
+
+
+----------------------------------------------------------------------
+18 · Subconsultas en WHERE (IN con varias filas)
+Pregunta: ¿Que materias funcionan como requisito previo de alguna otra materia segun seriacion?
+----------------------------------------------------------------------
+ clave |           nombre            | semestre 
+-------+-----------------------------+----------
+ C101  | Fundamentos de programación |        1
+ C103  | Cálculo                     |        1
+ C104  | Análisis vectorial          |        1
+(3 rows)
+
+
+----------------------------------------------------------------------
+19 · Subconsultas en WHERE (ALL y ANY con varias filas)
+Pregunta: ¿Que registros de cupo en 27/1 tienen mas inscritos que TODOS los grupos de Trabajo Terminal II (B801)?
+----------------------------------------------------------------------
+ periodo | grupo | materia | cupo | inscritos 
+---------+-------+---------+------+-----------
+ 27/1    | 2CM1  | C202    |   36 |        39
+ 27/1    | 1CM1  | C103    |   38 |        38
+ 27/1    | 1CM1  | C105    |   38 |        38
+ 27/1    | 1CM8  | C103    |   37 |        37
+ 27/1    | 2CM1  | C205    |   36 |        37
+ 27/1    | 2CM1  | C206    |   36 |        37
+ 27/1    | 1CM1  | C101    |   36 |        36
+ 27/1    | 1CM1  | C102    |   36 |        36
+ 27/1    | 2CM1  | C201    |   36 |        36
+ 27/1    | 2CM1  | C203    |   36 |        36
+ 27/1    | 1CM1  | C104    |   35 |        35
+ 27/1    | 2CM1  | C204    |   36 |        33
+(12 rows)
+
+
+----------------------------------------------------------------------
+20 · Subconsultas en FROM (tabla derivada: maximo de inscritos por periodo)
+Pregunta: En cada periodo, ¿cual es el grupo con mayor suma total de inscritos acumulados?
+----------------------------------------------------------------------
+ periodo | grupo | total_inscritos 
+---------+-------+-----------------
+ 26/2    | 2CM1  |             210
+ 27/1    | 2CM1  |             218
+(2 rows)
+
+
+----------------------------------------------------------------------
+21 · Subconsultas en FROM (tabla derivada: profesor contra promedio de su grupo)
+Pregunta: En 27/1, ¿cuanto difiere la calidad de cada profesor respecto al promedio de calidad de su propio grupo?
+----------------------------------------------------------------------
+ grupo | clave |               nombre               | mp_calidad | prom_grupo | dif_vs_grupo 
+-------+-------+------------------------------------+------------+------------+--------------
+ 1CM1  | C105  | SANCHEZ MORENO ADRIANA DE LA P     |        9.4 |       8.04 |         1.36
+ 1CM1  | C103  | FLORES FUENTES NARIA ADRIANA       |        9.2 |       8.04 |         1.16
+ 1CM1  | C102  | VAZQUEZ GONZALEZ LEONOR            |        8.0 |       8.04 |        -0.04
+ 1CM1  | C104  | RODRIGUEZ VILLARREAL JOSE GREGORIO |        7.8 |       8.04 |        -0.24
+ 1CM1  | C101  | RESENDIZ MUÑOZ ROCIO               |        5.8 |       8.04 |        -2.24
+ 1CM8  | C103  | FLORES FUENTES NARIA ADRIANA       |        9.2 |       9.20 |         0.00
+ 2CM1  | C203  | VIVEROS VELA KARINA                |        8.3 |       7.64 |         0.66
+ 2CM1  | C206  | CASTILLO MARRUFO JUAN ANTONIO      |        8.2 |       7.64 |         0.56
+ 2CM1  | C202  | GUZMAN AGUILAR FLORENCIO           |        7.9 |       7.64 |         0.26
+ 2CM1  | C201  | TECLA PARRA ROBERTO                |        7.2 |       7.64 |        -0.44
+ 2CM1  | C204  | SALINAS HERNANDEZ ENCARNACION      |        6.6 |       7.64 |        -1.04
+ 2CM1  | C205  | ARREDONDO SANCHEZ ANA LAURA        |       null |       7.64 |         null
+ 8BM1  | B801  | FIGUEROA DEL PRADO FELIPE DE JESUS |        7.0 |       6.40 |         0.60
+ 8BM1  | B801  | DURÀN CAMARILLO EDMUNDO RENÈ       |        6.4 |       6.40 |         0.00
+ 8BM1  | B801  | RESENDIZ MUÑOZ ROCIO               |        5.8 |       6.40 |        -0.60
+ 8BM2  | B801  | ALMAZAN FARFAN ROCIO               |        7.1 |       6.00 |         1.10
+ 8BM2  | B801  | BAUTISTA ROSALES SANDRA IVETTE     |        4.9 |       6.00 |        -1.10
+(17 rows)
+
+
+----------------------------------------------------------------------
+22 · Subconsultas correlacionadas (EXISTS)
+Pregunta: ¿Que materias del periodo 27/1 tienen al menos una sesion programada los lunes (dia 1) a primera hora (bloque 1)?
+----------------------------------------------------------------------
+ clave |              nombre              | semestre 
+-------+----------------------------------+----------
+ B801  | Trabajo terminal II              |        8
+ C103  | Cálculo                          |        1
+ C104  | Análisis vectorial               |        1
+ C201  | Algoritmos y estructura de datos |        2
+(4 rows)
+
+
+----------------------------------------------------------------------
+23 · Subconsultas correlacionadas (NOT EXISTS)
+Pregunta: ¿Que profesores del catalogo NO tienen ninguna oferta asignada en el periodo 27/1?
+----------------------------------------------------------------------
+ id |             nombre              | mp_calidad 
+----+---------------------------------+------------
+  5 | DORANTES VILLA CLAUDIA JISELA   |        6.7
+ 10 | HERRERA YAÑEZ CRISPIN           |        5.9
+ 11 | LEAL PACHECO CHRISTIAN RENE     |        8.7
+ 13 | REYES BERMEJO TLATOANI DE JESUS |        6.4
+(4 rows)
+
+
+----------------------------------------------------------------------
+24 · Subconsultas correlacionadas (pregunta con «todos» via doble NOT EXISTS)
+Pregunta: ¿Que periodos tienen oferta academica registrada para TODAS las carreras del catalogo?
+----------------------------------------------------------------------
+ periodo |   inicio   |    fin     
+---------+------------+------------
+ 27/1    | 2026-08-24 | 2026-12-18
+(1 row)
+
+
+----------------------------------------------------------------------
+25 · Consultas analiticas (expresion WITH / CTE)
+Pregunta: Usando CTE, ¿cual es el porcentaje de ocupacion de cada grupo en 27/1 comparado con el promedio del periodo?
+----------------------------------------------------------------------
+ grupo | cupo_total | inscritos_total | pct_ocupacion | pct_promedio | dif_vs_promedio 
+-------+------------+-----------------+---------------+--------------+-----------------
+ 2CM1  |        216 |             218 |        100.93 |        83.52 |           17.41
+ 1CM1  |        183 |             183 |        100.00 |        83.52 |           16.48
+ 1CM8  |         37 |              37 |        100.00 |        83.52 |           16.48
+ 8BM1  |         36 |              29 |         80.56 |        83.52 |           -2.96
+ 8BM2  |         36 |              13 |         36.11 |        83.52 |          -47.41
+(5 rows)
+
+
+----------------------------------------------------------------------
+26 · Consultas analiticas (funcion de ventana DENSE_RANK)
+Pregunta: En 27/1, ¿como se clasifican los profesores por calidad de MisProfesores dentro de cada grupo?
+----------------------------------------------------------------------
+ grupo | clave |               nombre               | mp_calidad | ranking_en_grupo 
+-------+-------+------------------------------------+------------+------------------
+ 1CM1  | C105  | SANCHEZ MORENO ADRIANA DE LA P     |        9.4 |                1
+ 1CM1  | C103  | FLORES FUENTES NARIA ADRIANA       |        9.2 |                2
+ 1CM1  | C102  | VAZQUEZ GONZALEZ LEONOR            |        8.0 |                3
+ 1CM1  | C104  | RODRIGUEZ VILLARREAL JOSE GREGORIO |        7.8 |                4
+ 1CM1  | C101  | RESENDIZ MUÑOZ ROCIO               |        5.8 |                5
+ 1CM8  | C103  | FLORES FUENTES NARIA ADRIANA       |        9.2 |                1
+ 2CM1  | C203  | VIVEROS VELA KARINA                |        8.3 |                1
+ 2CM1  | C206  | CASTILLO MARRUFO JUAN ANTONIO      |        8.2 |                2
+ 2CM1  | C202  | GUZMAN AGUILAR FLORENCIO           |        7.9 |                3
+ 2CM1  | C201  | TECLA PARRA ROBERTO                |        7.2 |                4
+ 2CM1  | C204  | SALINAS HERNANDEZ ENCARNACION      |        6.6 |                5
+ 2CM1  | C205  | ARREDONDO SANCHEZ ANA LAURA        |       null |                6
+ 8BM1  | B801  | FIGUEROA DEL PRADO FELIPE DE JESUS |        7.0 |                1
+ 8BM1  | B801  | DURÀN CAMARILLO EDMUNDO RENÈ       |        6.4 |                2
+ 8BM1  | B801  | RESENDIZ MUÑOZ ROCIO               |        5.8 |                3
+ 8BM2  | B801  | ALMAZAN FARFAN ROCIO               |        7.1 |                1
+ 8BM2  | B801  | BAUTISTA ROSALES SANDRA IVETTE     |        4.9 |                2
+(17 rows)
+
+
+----------------------------------------------------------------------
+27 · Consultas analiticas (funciones de ventana SUM y AVG OVER)
+Pregunta: En 27/1, ¿cual es el acumulado de inscritos por grupo y el porcentaje que aporta cada materia al total de su grupo?
+----------------------------------------------------------------------
+ grupo | materia | cupo | inscritos | total_inscritos_grupo | acumulado_inscritos | pct_del_grupo 
+-------+---------+------+-----------+-----------------------+---------------------+---------------
+ 1CM1  | C101    |   36 |        36 |                   183 |                  36 |         19.67
+ 1CM1  | C102    |   36 |        36 |                   183 |                  72 |         19.67
+ 1CM1  | C103    |   38 |        38 |                   183 |                 110 |         20.77
+ 1CM1  | C104    |   35 |        35 |                   183 |                 145 |         19.13
+ 1CM1  | C105    |   38 |        38 |                   183 |                 183 |         20.77
+ 1CM8  | C103    |   37 |        37 |                    37 |                  37 |        100.00
+ 2CM1  | C201    |   36 |        36 |                   218 |                  36 |         16.51
+ 2CM1  | C202    |   36 |        39 |                   218 |                  75 |         17.89
+ 2CM1  | C203    |   36 |        36 |                   218 |                 111 |         16.51
+ 2CM1  | C204    |   36 |        33 |                   218 |                 144 |         15.14
+ 2CM1  | C205    |   36 |        37 |                   218 |                 181 |         16.97
+ 2CM1  | C206    |   36 |        37 |                   218 |                 218 |         16.97
+ 8BM1  | B801    |   36 |        29 |                    29 |                  29 |        100.00
+ 8BM2  | B801    |   36 |        13 |                    13 |                  13 |        100.00
+(14 rows)
+
+
+======================================================================
+PARTE 3 · CONSULTAS INDIVIDUALES POR INTEGRANTE
+======================================================================
+
+----------------------------------------------------------------------
+David Espinosa · 01 · Reunion y agregacion por semestre
+Pregunta: En 27/1, ¿cuanto cupo, inscritos y lugares disponibles netos hay por cada semestre?
+----------------------------------------------------------------------
+ semestre | cupo_total | inscritos_total | disponibles_netos 
+----------+------------+-----------------+-------------------
+        1 |        220 |             220 |                 0
+        2 |        216 |             218 |                -2
+        8 |         72 |              42 |                30
+(3 rows)
+
+
+----------------------------------------------------------------------
+David Espinosa · 02 · Subconsulta correlacionada (EXISTS y NOT EXISTS)
+Pregunta: En 27/1, ¿que profesores asesoran Trabajo Terminal (B801) sin impartir ninguna materia de ISC?
+----------------------------------------------------------------------
+ id |               nombre               
+----+------------------------------------
+  1 | ALMAZAN FARFAN ROCIO
+  3 | BAUTISTA ROSALES SANDRA IVETTE
+  6 | DURÀN CAMARILLO EDMUNDO RENÈ
+  7 | FIGUEROA DEL PRADO FELIPE DE JESUS
+(4 rows)
+
+
+----------------------------------------------------------------------
+David Espinosa · 03 · Subconsulta escalar sobre dificultad
+Pregunta: ¿Que profesores que dieron clase en 26/2 superan el promedio general de dificultad en MisProfesores?
+----------------------------------------------------------------------
+             nombre              | mp_dificultad | mp_calidad 
+---------------------------------+---------------+------------
+ SALINAS HERNANDEZ ENCARNACION   |           5.7 |        6.6
+ REYES BERMEJO TLATOANI DE JESUS |           5.2 |        6.4
+ RESENDIZ MUÑOZ ROCIO            |           5.1 |        5.8
+ HERRERA YAÑEZ CRISPIN           |           4.1 |        5.9
+ CASTILLO MARRUFO JUAN ANTONIO   |           3.9 |        8.2
+ VIVEROS VELA KARINA             |           3.6 |        8.3
+(6 rows)
+
+
+----------------------------------------------------------------------
+Emiliano Estrada · 01 · Agrupacion con HAVING sobre sesiones
+Pregunta: En 26/2, ¿que edificios concentran mas de 10 sesiones semanales registradas?
+----------------------------------------------------------------------
+ edificio | total_sesiones 
+----------+----------------
+ 1        |             35
+(1 row)
+
+
+----------------------------------------------------------------------
+Emiliano Estrada · 02 · Subconsulta correlacionada (maximo por semestre)
+Pregunta: ¿Que materias tienen la mayor cantidad de creditos dentro de su propio semestre?
+----------------------------------------------------------------------
+ semestre | clave |            nombre            | creditos 
+----------+-------+------------------------------+----------
+        1 | C102  | Matemáticas discretas        |     10.5
+        2 | C204  | Mecánica y electromagnetismo |     10.5
+        8 | B801  | Trabajo terminal II          |     12.0
+(3 rows)
+
+
+----------------------------------------------------------------------
+Emiliano Estrada · 03 · Reunion externa (LEFT JOIN sobre bloques)
+Pregunta: ¿Cuantas sesiones hay en cada bloque horario del catalogo durante 27/1, incluyendo bloques sin uso?
+----------------------------------------------------------------------
+ numero |  inicio  |   fin    | sesiones_en_27_1 
+--------+----------+----------+------------------
+      1 | 07:00:00 | 08:30:00 |               18
+      2 | 08:30:00 | 10:00:00 |               13
+      3 | 10:30:00 | 12:00:00 |               10
+      4 | 12:00:00 | 13:30:00 |                7
+      5 | 13:30:00 | 15:00:00 |                0
+(5 rows)
+
+
+----------------------------------------------------------------------
+Pablo Mora · 01 · Conjuntos (EXCEPT)
+Pregunta: ¿Que profesores impartieron en 27/1 que NO habian impartido en 26/2?
+----------------------------------------------------------------------
+ id |               nombre               
+----+------------------------------------
+  1 | ALMAZAN FARFAN ROCIO
+  3 | BAUTISTA ROSALES SANDRA IVETTE
+  6 | DURÀN CAMARILLO EDMUNDO RENÈ
+  7 | FIGUEROA DEL PRADO FELIPE DE JESUS
+  8 | FLORES FUENTES NARIA ADRIANA
+ 14 | RODRIGUEZ VILLARREAL JOSE GREGORIO
+ 18 | VAZQUEZ GONZALEZ LEONOR
+(7 rows)
+
+
+----------------------------------------------------------------------
+Pablo Mora · 02 · Subconsulta correlacionada (EXISTS)
+Pregunta: ¿Que carreras tienen al menos una oferta en 27/1 sin salon asignado?
+----------------------------------------------------------------------
+ codigo |                 nombre                 
+--------+----------------------------------------
+ IA     | Ingeniería en Inteligencia Artificial
+ ISC    | Ingeniería en Sistemas Computacionales
+(2 rows)
+
+
+----------------------------------------------------------------------
+Pablo Mora · 03 · Ranking de menor dificultad en 1er semestre (27/1)
+Pregunta: En 27/1, ¿como se ordenan por menor dificultad en MisProfesores los profesores de 1er semestre?
+----------------------------------------------------------------------
+               nombre               | mp_dificultad | mp_calidad | pos_facilidad 
+------------------------------------+---------------+------------+---------------
+ SANCHEZ MORENO ADRIANA DE LA P     |           0.9 |        9.4 |             1
+ VAZQUEZ GONZALEZ LEONOR            |           3.3 |        8.0 |             2
+ RODRIGUEZ VILLARREAL JOSE GREGORIO |           4.0 |        7.8 |             3
+ FLORES FUENTES NARIA ADRIANA       |           4.2 |        9.2 |             4
+ RESENDIZ MUÑOZ ROCIO               |           5.1 |        5.8 |             5
+(5 rows)
+
+
+======================================================================
+PARTE 3.2 · UNIVERSIDAD_AVANZADA (PREGUNTAS 21-40)
+======================================================================
+NOTICE:  database "universidad_avanzada_copia" does not exist, skipping
+psql:/universidad/DDL_PostgreSQL.sql:9: NOTICE:  database "universidad_avanzada" does not exist, skipping
+ dni  |     nombre_completo     |        departamento        
+------+-------------------------+----------------------------
+ P001 | Ana García Martínez     | Ciencias de la Computación
+ P002 | Luis Pérez Rodríguez    | Ciencias de la Computación
+ P003 | María López Fernández   | Matemáticas
+ P004 | Carlos Ruiz Sánchez     | Ingeniería de Software
+ P005 | Laura Gómez Torres      | Ingeniería de Software
+ P006 | Jorge Martín Díaz       | Sistemas de Información
+ P007 | Patricia Hernández Cruz | Inteligencia Artificial
+ P008 | Roberto Silva Moreno    | Ciencias de la Computación
+ P009 | Carmen Vega Ramírez     | Inteligencia Artificial
+ P010 | Miguel Torres Castillo  | Redes y Telecomunicaciones
+ P011 | Elena Jiménez Ortiz     | Redes y Telecomunicaciones
+ P012 | Fernando Castro Mora    | Seguridad Informática
+ P013 | Isabel Ramos Vargas     | Seguridad Informática
+ P014 | Diego Flores Núñez      | Matemáticas
+ P015 | Sofía Mendoza Cruz      | Sistemas de Información
+(15 rows)
+
+ estudiantes_en_cs 
+-------------------
+                 7
+(1 row)
+
+ codigo_asignatura |        asignatura         | codigo_prerequisito |          prerequisito          | obligatorio 
+-------------------+---------------------------+---------------------+--------------------------------+-------------
+ CS102             | Estructuras de Datos      | CS101               | Introducción a la Programación | t
+ CS201             | Algoritmos Avanzados      | CS102               | Estructuras de Datos           | t
+ CS202             | Bases de Datos            | CS102               | Estructuras de Datos           | t
+ CS301             | Inteligencia Artificial   | CS201               | Algoritmos Avanzados           | t
+ CS301             | Inteligencia Artificial   | MA201               | Álgebra Lineal                 | t
+ CS302             | Aprendizaje Automático    | CS301               | Inteligencia Artificial        | t
+ CS302             | Aprendizaje Automático    | MA301               | Matemáticas Discretas          | t
+ CS401             | Deep Learning             | CS302               | Aprendizaje Automático         | t
+ MA102             | Cálculo II                | MA101               | Cálculo I                      | t
+ MA201             | Álgebra Lineal            | MA102               | Cálculo II                     | t
+ MA301             | Matemáticas Discretas     | MA201               | Álgebra Lineal                 | f
+ NET301            | Redes Avanzadas           | NET201              | Redes de Computadoras          | t
+ SE202             | Ingeniería de Software II | SE201               | Ingeniería de Software I       | t
+ SE301             | Arquitectura de Software  | SE202               | Ingeniería de Software II      | t
+ SEC301            | Criptografía              | MA301               | Matemáticas Discretas          | t
+ SEC301            | Criptografía              | SEC201              | Fundamentos de Seguridad       | t
+ SEC401            | Ethical Hacking           | SEC301              | Criptografía                   | t
+ SI301             | Business Intelligence     | CS202               | Bases de Datos                 | t
+ SI301             | Business Intelligence     | SI201               | Sistemas de Información        | t
+(19 rows)
+
+ profesores_tit_2024_1 
+-----------------------
+                     6
+(1 row)
+
+ estudiantes_tutor_matematicas 
+-------------------------------
+                             2
+(1 row)
+
+ dni  |     nombre_completo     | salario  
+------+-------------------------+----------
+ P007 | Patricia Hernández Cruz | 60000.00
+(1 row)
+
+ profesores_arriba_promedio 
+----------------------------
+                          6
+(1 row)
+
+ matricula |  nombre_completo   | promedio 
+-----------+--------------------+----------
+ 2022-001  | Carmen Flores Vega |     9.50
+(1 row)
+
+ asignaturas_arriba_promedio 
+-----------------------------
+                           6
+(1 row)
+
+ id_departamento |         nombre          | presupuesto 
+-----------------+-------------------------+-------------
+               5 | Inteligencia Artificial |   600000.00
+(1 row)
+
+           nombre           | total_profesores 
+----------------------------+------------------
+ Ciencias de la Computación |                3
+(1 row)
+
+   nombre_completo   | total_grupos 
+---------------------+--------------
+ Ana García Martínez |            4
+(1 row)
+
+ dni  |        tutor        | total_tutorados 
+------+---------------------+-----------------
+ P001 | Ana García Martínez |               3
+(1 row)
+
+ promedio_aprobados 
+--------------------
+               8.88
+(1 row)
+
+      nivel      | total_asignaturas 
+-----------------+-------------------
+ Básico          |                 4
+ Intermedio      |                 8
+ Avanzado        |                 7
+ Especialización |                 2
+(4 rows)
+
+ grupos_al_limite_o_sobrecupo 
+------------------------------
+                            2
+(1 row)
+
+ asignaturas_sin_prerequisitos 
+-------------------------------
+                             6
+(1 row)
+
+ profesores_sin_grupos_2024_1 
+------------------------------
+                            1
+(1 row)
+
+ estudiantes_arriba_promedio 
+-----------------------------
+                           8
+(1 row)
+
+ codigo |        nombre        | inscripciones_muestra 
+--------+----------------------+-----------------------
+ CS102  | Estructuras de Datos |                     3
+(1 row)
+
+
+======================================================================
+PARTE 4.1 · PRUEBA DE TRIGGERS EN COPIA DE UNIVERSIDAD_AVANZADA
+======================================================================
+UPDATE 24
+psql:/pruebas/01-triggers-universidad.sql:25: NOTICE:  OK inicial: 0 grupos descuadrados tras recalculo.
+DO
+CREATE FUNCTION
+psql:/pruebas/01-triggers-universidad.sql:46: NOTICE:  trigger "tg_mantener_inscritos_grupo" for relation "inscripciones" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+UPDATE 1
+DELETE 1
+psql:/pruebas/01-triggers-universidad.sql:77: NOTICE:  OK operaciones (alta, cambio, baja): 0 grupos descuadrados.
+DO
+ id_grupo | inscritos_antes_borrado 
+----------+-------------------------
+       20 |                       2
+       21 |                       1
+(2 rows)
+
+DELETE 1
+ id_grupo | inscritos_despues_borrado 
+----------+---------------------------
+       20 |                         1
+       21 |                         0
+(2 rows)
+
+psql:/pruebas/01-triggers-universidad.sql:103: NOTICE:  OK experimento d (ON DELETE CASCADE en PostgreSQL 17): 0 grupos descuadrados.
+DO
+
+======================================================================
+PARTE 2 & 4 · PRUEBAS EN GESTORIX (VISTAS, LOTE, RENDIMIENTO, TRIGGERS, SP)
+======================================================================
+
+----------------------------------------------------------------------
+Ejecutando prueba: 00-vistas.sql
+----------------------------------------------------------------------
+ oferta_id | periodo | carrera | materia_clave | grupo |              profesor              | cupo | inscritos | disponibles 
+-----------+---------+---------+---------------+-------+------------------------------------+------+-----------+-------------
+        14 | 27/1    | ISC     | C101          | 1CM1  | RESENDIZ MUÑOZ ROCIO               |   36 |        36 |           0
+        15 | 27/1    | ISC     | C102          | 1CM1  | VAZQUEZ GONZALEZ LEONOR            |   36 |        36 |           0
+        16 | 27/1    | ISC     | C103          | 1CM1  | FLORES FUENTES NARIA ADRIANA       |   38 |        38 |           0
+        17 | 27/1    | ISC     | C104          | 1CM1  | RODRIGUEZ VILLARREAL JOSE GREGORIO |   35 |        35 |           0
+        18 | 27/1    | ISC     | C105          | 1CM1  | SANCHEZ MORENO ADRIANA DE LA P     |   38 |        38 |           0
+        19 | 27/1    | ISC     | C103          | 1CM8  | FLORES FUENTES NARIA ADRIANA       |   37 |        37 |           0
+        20 | 27/1    | ISC     | C201          | 2CM1  | TECLA PARRA ROBERTO                |   36 |        36 |           0
+        21 | 27/1    | ISC     | C202          | 2CM1  | GUZMAN AGUILAR FLORENCIO           |   36 |        39 |          -3
+(8 rows)
+
+SET
+ filas_v_profesor_publico 
+--------------------------
+                       19
+(1 row)
+
+psql:/pruebas/00-vistas.sql:27: NOTICE:  OK: gestorix_consulta bloqueado al intentar leer profesor (permission denied for table profesor).
+DO
+RESET
+     table_name     | is_updatable | is_insertable_into 
+--------------------+--------------+--------------------
+ v_cupo_matutino    | YES          | YES
+ v_oferta_detalle   | NO           | NO
+ v_profesor_publico | YES          | YES
+(3 rows)
+
+BEGIN
+UPDATE 1
+ periodo | grupo | materia | cupo | inscritos 
+---------+-------+---------+------+-----------
+ 27/1    | 1CM1  | C101    |   37 |        36
+(1 row)
+
+ROLLBACK
+
+----------------------------------------------------------------------
+Ejecutando prueba: 02-edicion-lote.sql
+----------------------------------------------------------------------
+ momento | total_cupo | cupo_26_2 | cupo_27_1 | total_historico 
+---------+------------+-----------+-----------+-----------------
+ ANTES   |         27 |        13 |        14 |               0
+(1 row)
+
+BEGIN
+INSERT 0 13
+UPDATE 3
+DELETE 13
+psql:/pruebas/02-edicion-lote.sql:61: NOTICE:  OK lote: cupo=14 + historico=13 = 27 filas sin perdidas ni duplicados.
+DO
+COMMIT
+ momento | total_cupo | cupo_26_2 | cupo_27_1 | total_historico 
+---------+------------+-----------+-----------+-----------------
+ DESPUES |         14 |         0 |        14 |              13
+(1 row)
+
+
+----------------------------------------------------------------------
+Ejecutando prueba: 03-rendimiento.sql
+----------------------------------------------------------------------
+DROP INDEX
+ANALYZE
+=== PLAN ANTES DEL INDICE (EXPLAIN ANALYZE) ===
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on registro_solicitud_100k  (cost=0.00..3338.00 rows=399 width=32) (actual time=0.030..17.327 rows=421 loops=1)
+   Filter: (((periodo)::text = '27/1'::text) AND ((materia)::text = 'C202'::text) AND ((estado)::text = 'RECHAZADA'::text))
+   Rows Removed by Filter: 119579
+   Buffers: shared hit=1238
+ Planning:
+   Buffers: shared hit=32
+ Planning Time: 0.175 ms
+ Execution Time: 17.388 ms
+(8 rows)
+
+BEGIN
+psql:/pruebas/03-rendimiento.sql:30: NOTICE:  INSERT 10,000 filas SIN indice: 44.58 ms
+DO
+ROLLBACK
+CREATE INDEX
+ANALYZE
+=== PLAN DESPUES DEL INDICE (EXPLAIN ANALYZE) ===
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on registro_solicitud_100k  (cost=9.84..922.54 rows=435 width=32) (actual time=0.102..0.613 rows=421 loops=1)
+   Recheck Cond: (((periodo)::text = '27/1'::text) AND ((materia)::text = 'C202'::text) AND ((estado)::text = 'RECHAZADA'::text))
+   Heap Blocks: exact=421
+   Buffers: shared hit=421 read=3
+   ->  Bitmap Index Scan on idx_reg_sol_filtro  (cost=0.00..9.73 rows=435 width=0) (actual time=0.059..0.060 rows=421 loops=1)
+         Index Cond: (((periodo)::text = '27/1'::text) AND ((materia)::text = 'C202'::text) AND ((estado)::text = 'RECHAZADA'::text))
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=32 read=1
+ Planning Time: 0.254 ms
+ Execution Time: 0.651 ms
+(11 rows)
+
+=== PLAN CONSULTA QUE NO USA EL INDICE ===
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2841.03..2841.04 rows=1 width=8) (actual time=14.891..14.893 rows=1 loops=1)
+   Buffers: shared hit=1341
+   ->  Seq Scan on registro_solicitud_100k  (cost=0.00..2841.00 rows=12 width=0) (actual time=0.016..14.852 rows=256 loops=1)
+         Filter: (boleta ~~ '%042%'::text)
+         Rows Removed by Filter: 119744
+         Buffers: shared hit=1341
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.088 ms
+ Execution Time: 14.912 ms
+(10 rows)
+
+ tamano_tabla | tamano_indice | tamano_total 
+--------------+---------------+--------------
+ 10 MB        | 864 kB        | 14 MB
+(1 row)
+
+BEGIN
+psql:/pruebas/03-rendimiento.sql:71: NOTICE:  INSERT 10,000 filas CON indice: 41.13 ms
+DO
+ROLLBACK
+
+----------------------------------------------------------------------
+Ejecutando prueba: 04-triggers-proyecto.sql
+----------------------------------------------------------------------
+psql:/pruebas/04-triggers-proyecto.sql:18: NOTICE:  OK Trigger 1 (actua): ciclo rechazado -> Ciclo transitivo en seriacion: agregar (C101 -> C201) cierra un ciclo en el grafo de requisitos.
+DO
+BEGIN
+INSERT 0 1
+ materia | requisito 
+---------+-----------
+ C206    | C105
+(1 row)
+
+ROLLBACK
+psql:/pruebas/04-triggers-proyecto.sql:46: NOTICE:  OK Trigger 2 (actua): auditoria_cupo registro las modificaciones.
+DO
+psql:/pruebas/04-triggers-proyecto.sql:61: NOTICE:  OK Trigger 2 (no actua): 0 filas afectadas -> 0 registros en auditoria_cupo.
+DO
+psql:/pruebas/04-triggers-proyecto.sql:90: NOTICE:  OK Trigger 3 (actua): total_ofertas antes=1, tras INSERT=2, tras DELETE=1
+DO
+psql:/pruebas/04-triggers-proyecto.sql:105: NOTICE:  OK Trigger 3 (no actua): actualizar salon conserva total_ofertas=3
+DO
+
+----------------------------------------------------------------------
+Ejecutando prueba: 05-procedimientos-y-permisos.sql
+----------------------------------------------------------------------
+ momento  | ofertas | cupos 
+----------+---------+-------
+ ANTES_SP |      30 |    14
+(1 row)
+
+SET
+psql:/pruebas/05-procedimientos-y-permisos.sql:30: NOTICE:  OK Permisos oferta: escritura directa bloqueada (permission denied for table oferta).
+psql:/pruebas/05-procedimientos-y-permisos.sql:30: NOTICE:  OK Permisos cupo: escritura directa bloqueada (permission denied for table cupo).
+DO
+CALL
+CALL
+RESET
+       momento        | ofertas | cupos 
+----------------------+---------+-------
+ TRAS_LLAMADA_EXITOSA |      31 |    15
+(1 row)
+
+SET
+psql:/pruebas/05-procedimientos-y-permisos.sql:56: NOTICE:  OK SP1 rechazada: El profesor con id 99999 no existe.
+DO
+psql:/pruebas/05-procedimientos-y-permisos.sql:69: NOTICE:  OK SP2 rechazada: Sobrecupo excesivo: 50 inscritos excede la tolerancia maxima de cupo+5 (40).
+DO
+RESET
+         momento          | ofertas | cupos 
+--------------------------+---------+-------
+ TRAS_LLAMADAS_RECHAZADAS |      31 |    15
+(1 row)
+
+DELETE 1
+DELETE 1
+
+======================================================================
+Todas las consultas y pruebas finalizaron con codigo 0.
+======================================================================
