@@ -45,7 +45,7 @@ The workflow `.github/workflows/ci-practica9-12.yml` runs automatically on every
 
 - **Failed Pull Request (workflow verification):** [PR #14 — Prueba CI: flujo fallido](https://github.com/pablo140706/Catscoms/pull/14) (`test/ci-fallido` → `main`, closed without merging).
 
-  ![Failed CI Pull Request #14](evidencias/ci-pr-fallido.jpg)
+  ![Failed CI Pull Request #14](../evidencias/ci-pr-fallido.jpg)
 
 - **Passed Pull Request (approved and merged to `main`):** [PR #N — Practica 9-12](https://github.com/pablo140706/Catscoms/pull/N) *(David: replace `N` with the final PR number and attach `evidencias/ci-pr-aprobado.png` if needed).*
 ## Generative AI Declaration
