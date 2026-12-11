@@ -1,4 +1,4 @@
--- Emiliano Estrada · 02 · Subconsulta correlacionada (maximo por semestre)
+-- Emiliano Estrada Sánchez · 02 · Subconsulta correlacionada (maximo por semestre)
 -- Pregunta: ¿Que materias tienen la mayor cantidad de creditos dentro de su propio semestre?
 SELECT m.semestre,
        m.clave,

@@ -1,4 +1,4 @@
--- Emiliano Estrada · 03 · Reunion externa (LEFT JOIN sobre bloques)
+-- Emiliano Estrada Sánchez · 03 · Reunion externa (LEFT JOIN sobre bloques)
 -- Pregunta: ¿Cuantas sesiones hay en cada bloque horario del catalogo durante 27/1, incluyendo bloques sin uso?
 SELECT b.numero,
        b.inicio,
