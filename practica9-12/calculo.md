@@ -13,6 +13,8 @@ oferta    (id, periodo, grupo, materia, profesor, turno, edificio, salon)
 cupo      (periodo, grupo, materia, cupo, inscritos)
 ```
 
+> **Nota sobre duplicados (`SELECT DISTINCT`):** En cálculo relacional y álgebra relacional, el resultado es un conjunto matemático sin filas repetidas por definición. En SQL se incluye `DISTINCT` cuando corresponde para garantizar equivalencia de conjunto frente a la expresión TRC.
+
 ---
 
 ## Ejercicio 1.1 · Cinco consultas en cálculo relacional de tuplas (TRC)
@@ -52,7 +54,7 @@ SELECT DISTINCT m.clave, m.nombre
  ORDER BY m.clave;
 ```
 
-- **Comprobación en PostgreSQL 17 (5 filas):**
+- **Comprobación (RelaX TRC y PostgreSQL 17 — 5 filas idénticas):** RelaX (TRC) y PostgreSQL 17 devuelven exactamente las mismas 5 filas.
 
 | clave | nombre |
 |---|---|
@@ -95,7 +97,7 @@ SELECT DISTINCT o.grupo
  ORDER BY o.grupo;
 ```
 
-- **Comprobación en PostgreSQL 17 (1 fila):**
+- **Comprobación (RelaX TRC y PostgreSQL 17 — 1 fila idéntica):** RelaX (TRC) y PostgreSQL 17 devuelven exactamente la misma fila.
 
 | grupo |
 |---|
@@ -130,7 +132,7 @@ SELECT DISTINCT p.nombre, p.mp_calidad
  ORDER BY p.mp_calidad DESC, p.nombre;
 ```
 
-- **Comprobación en PostgreSQL 17 (2 filas):**
+- **Comprobación (RelaX TRC y PostgreSQL 17 — 2 filas idénticas):** RelaX (TRC) y PostgreSQL 17 devuelven exactamente las mismas 2 filas.
 
 | nombre | mp_calidad |
 |---|---:|
@@ -164,7 +166,7 @@ SELECT DISTINCT m.clave, m.nombre
  ORDER BY m.clave;
 ```
 
-- **Comprobación en PostgreSQL 17 (9 filas):**
+- **Comprobación (RelaX TRC y PostgreSQL 17 — 9 filas idénticas):** RelaX (TRC) y PostgreSQL 17 devuelven exactamente las mismas 9 filas.
 
 | clave | nombre |
 |---|---|
@@ -207,7 +209,7 @@ SELECT DISTINCT m.clave, m.nombre
  ORDER BY m.clave;
 ```
 
-- **Comprobación en PostgreSQL 17 (3 filas sobre la base inicial antes del ajuste en lote):**
+- **Comprobación (RelaX TRC y PostgreSQL 17 — 3 filas idénticas sobre la base inicial antes del ajuste en lote):** RelaX (TRC) y PostgreSQL 17 devuelven exactamente las mismas 3 filas.
 
 | clave | nombre |
 |---|---|
@@ -242,11 +244,9 @@ Tomamos la consulta de división de `practica6-8/consultas/13-division.sql`:
 
 ### 1. Álgebra relacional (lenguaje **procedimental**)
 
-```text
-π grupo, materia (σ periodo = '27/1' (oferta))
-÷
-ρ materia←clave (π clave (σ semestre = 1 (materia)))
-```
+$$
+\pi_{\text{grupo}, \text{materia}}\left(\sigma_{\text{periodo} = \text{'27/1'}}(\text{oferta})\right) \div \rho_{\text{materia} \leftarrow \text{clave}}\left(\pi_{\text{clave}}\left(\sigma_{\text{semestre} = 1}(\text{materia})\right)\right)
+$$
 
 ### 2. Cálculo relacional de tuplas — TRC (lenguaje **declarativo**)
 
@@ -280,7 +280,7 @@ SELECT DISTINCT o.grupo
 - **Cómo obtener el resultado (procedimental):** El **álgebra relacional** indica paso a paso *cómo* construir el resultado: primero filtra `oferta` por `periodo = '27/1'` y `materia` por `semestre = 1`, proyecta las columnas necesarias, renombra `clave` a `materia` y aplica la operación de división ($\div$).
 - **Qué se quiere obtener (declarativo):** El **cálculo relacional (TRC)** y **SQL** describen *qué* propiedad debe cumplir cada fila resultante (*"grupos en `27/1` para los que no existe ninguna materia de 1.º que no ofrezcan"*), dejando al optimizador del gestor elegir el algoritmo físico de evaluación (hash join, anti-join, índice, etc.).
 - **Captura de RelaX:** ![División TRC en RelaX](evidencias/trc-division.png) (`evidencias/trc-division.png`)
-- **Resultado real comprobado en PostgreSQL 17 (1 fila):**
+- **Comprobación (Álgebra relacional, RelaX TRC y PostgreSQL 17 — 1 fila idéntica):** Los tres lenguajes devuelven exactamente la misma fila (`1CM1`).
 
 | grupo |
 |---|
