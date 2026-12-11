@@ -1,7 +1,7 @@
 ======================================================================
-Gestorix · Practicas 9, 10, 11 y 12 · 2026-12-11 02:14:37 UTC
+Gestorix · Practicas 9, 10, 11 y 12 · 2026-12-11 03:07:12 UTC
 ======================================================================
-== Recreando base de datos 'gestorix' desde cero (2026-12-11 02:14:37 UTC) ==
+== Recreando base de datos 'gestorix' desde cero (2026-12-11 03:07:12 UTC) ==
 DROP DATABASE
 CREATE DATABASE
 == Cargando esquema plano y datos iniciales ==
@@ -912,18 +912,18 @@ ANALYZE
 === PLAN ANTES DEL INDICE (EXPLAIN ANALYZE) ===
                                                          QUERY PLAN                                                         
 ----------------------------------------------------------------------------------------------------------------------------
- Seq Scan on registro_solicitud_100k  (cost=0.00..3338.00 rows=399 width=32) (actual time=0.030..17.327 rows=421 loops=1)
+ Seq Scan on registro_solicitud_100k  (cost=0.00..3338.00 rows=418 width=32) (actual time=0.023..14.781 rows=421 loops=1)
    Filter: (((periodo)::text = '27/1'::text) AND ((materia)::text = 'C202'::text) AND ((estado)::text = 'RECHAZADA'::text))
    Rows Removed by Filter: 119579
    Buffers: shared hit=1238
  Planning:
-   Buffers: shared hit=32
- Planning Time: 0.175 ms
- Execution Time: 17.388 ms
+   Buffers: shared hit=40
+ Planning Time: 0.169 ms
+ Execution Time: 14.848 ms
 (8 rows)
 
 BEGIN
-psql:/pruebas/03-rendimiento.sql:30: NOTICE:  INSERT 10,000 filas SIN indice: 44.58 ms
+psql:/pruebas/03-rendimiento.sql:30: NOTICE:  INSERT 10,000 filas SIN indice: 50.95 ms
 DO
 ROLLBACK
 CREATE INDEX
@@ -931,32 +931,32 @@ ANALYZE
 === PLAN DESPUES DEL INDICE (EXPLAIN ANALYZE) ===
                                                               QUERY PLAN                                                              
 --------------------------------------------------------------------------------------------------------------------------------------
- Bitmap Heap Scan on registro_solicitud_100k  (cost=9.84..922.54 rows=435 width=32) (actual time=0.102..0.613 rows=421 loops=1)
+ Bitmap Heap Scan on registro_solicitud_100k  (cost=9.75..914.18 rows=428 width=32) (actual time=0.100..0.576 rows=421 loops=1)
    Recheck Cond: (((periodo)::text = '27/1'::text) AND ((materia)::text = 'C202'::text) AND ((estado)::text = 'RECHAZADA'::text))
    Heap Blocks: exact=421
    Buffers: shared hit=421 read=3
-   ->  Bitmap Index Scan on idx_reg_sol_filtro  (cost=0.00..9.73 rows=435 width=0) (actual time=0.059..0.060 rows=421 loops=1)
+   ->  Bitmap Index Scan on idx_reg_sol_filtro  (cost=0.00..9.64 rows=428 width=0) (actual time=0.056..0.056 rows=421 loops=1)
          Index Cond: (((periodo)::text = '27/1'::text) AND ((materia)::text = 'C202'::text) AND ((estado)::text = 'RECHAZADA'::text))
          Buffers: shared read=3
  Planning:
    Buffers: shared hit=32 read=1
- Planning Time: 0.254 ms
- Execution Time: 0.651 ms
+ Planning Time: 0.347 ms
+ Execution Time: 0.609 ms
 (11 rows)
 
 === PLAN CONSULTA QUE NO USA EL INDICE ===
                                                           QUERY PLAN                                                          
 ------------------------------------------------------------------------------------------------------------------------------
- Aggregate  (cost=2841.03..2841.04 rows=1 width=8) (actual time=14.891..14.893 rows=1 loops=1)
+ Aggregate  (cost=2841.03..2841.04 rows=1 width=8) (actual time=15.882..15.884 rows=1 loops=1)
    Buffers: shared hit=1341
-   ->  Seq Scan on registro_solicitud_100k  (cost=0.00..2841.00 rows=12 width=0) (actual time=0.016..14.852 rows=256 loops=1)
+   ->  Seq Scan on registro_solicitud_100k  (cost=0.00..2841.00 rows=12 width=0) (actual time=0.015..15.850 rows=256 loops=1)
          Filter: (boleta ~~ '%042%'::text)
          Rows Removed by Filter: 119744
          Buffers: shared hit=1341
  Planning:
    Buffers: shared hit=6
- Planning Time: 0.088 ms
- Execution Time: 14.912 ms
+ Planning Time: 0.084 ms
+ Execution Time: 15.902 ms
 (10 rows)
 
  tamano_tabla | tamano_indice | tamano_total 
@@ -965,7 +965,7 @@ ANALYZE
 (1 row)
 
 BEGIN
-psql:/pruebas/03-rendimiento.sql:71: NOTICE:  INSERT 10,000 filas CON indice: 41.13 ms
+psql:/pruebas/03-rendimiento.sql:71: NOTICE:  INSERT 10,000 filas CON indice: 62.25 ms
 DO
 ROLLBACK
 

@@ -1,0 +1,39 @@
+# Gestorix · Practicas 9, 10, 11 y 12 · Un solo comando:
+#
+#   docker compose up --abort-on-container-exit --exit-code-from runner
+#
+name: gestorix-practica9-12
+
+services:
+  db:
+    image: postgres:17
+    env_file: .env.example
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./migraciones:/migraciones:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  runner:
+    image: postgres:17
+    env_file: .env.example
+    environment:
+      PGHOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./init:/init:ro
+      - ./migraciones:/migraciones:ro
+      - ./consultas:/consultas:ro
+      - ./pruebas:/pruebas:ro
+      - ./integrantes:/integrantes:ro
+      - ./universidad:/universidad:ro
+      - ./cuestionario-21-40.sql:/cuestionario-21-40.sql:ro
+      - ./recrear-base.sh:/recrear-base.sh:ro
+      - ./correr-todo.sh:/correr-todo.sh:ro
+      - ./evidencias:/evidencias
+    entrypoint: ["bash", "/correr-todo.sh"]

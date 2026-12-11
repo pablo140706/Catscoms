@@ -1,0 +1,73 @@
+name: CI Practicas 9-12 (Gestorix)
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main, practica9-12 ]
+
+jobs:
+  verificar-esquema-y-consultas:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: practica
+          POSTGRES_PASSWORD: solo-para-pruebas
+          POSTGRES_DB: gestorix
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: practica
+      PGPASSWORD: solo-para-pruebas
+      PGDATABASE: gestorix
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install postgresql-client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Rebuild database from scratch (2 runs)
+        working-directory: practica9-12
+        env:
+          INIT_DIR: ${{ github.workspace }}/practica9-12/init
+          MIG_DIR: ${{ github.workspace }}/practica9-12/migraciones
+        run: |
+          chmod +x recrear-base.sh correr-todo.sh init/02-aplicar-migraciones.sh
+          bash recrear-base.sh
+          bash recrear-base.sh
+
+      - name: Verify Gestorix queries and tests
+        working-directory: practica9-12
+        run: |
+          for f in consultas/[0-9][0-9]-*.sql; do
+            echo "Running $f..."
+            psql -X -v ON_ERROR_STOP=1 -f "$f" > /dev/null
+          done
+          for f in pruebas/00-*.sql pruebas/02-*.sql pruebas/03-*.sql pruebas/04-*.sql pruebas/05-*.sql; do
+            echo "Running test $f..."
+            psql -X -v ON_ERROR_STOP=1 -f "$f" > /dev/null
+          done
+
+      - name: Verify universidad_avanzada queries and trigger tests
+        working-directory: practica9-12
+        run: |
+          psql -X -v ON_ERROR_STOP=1 --dbname=postgres -f universidad/DDL_PostgreSQL.sql > /dev/null
+          psql -X -v ON_ERROR_STOP=1 --dbname=universidad_avanzada -f universidad/DML_ANSISQL.sql > /dev/null
+          psql -X -v ON_ERROR_STOP=1 --dbname=universidad_avanzada -f cuestionario-21-40.sql > /dev/null
+          psql -X -v ON_ERROR_STOP=1 --dbname=postgres -c "CREATE DATABASE universidad_avanzada_copia TEMPLATE universidad_avanzada;" > /dev/null
+          psql -X -v ON_ERROR_STOP=1 --dbname=universidad_avanzada_copia -f pruebas/01-triggers-universidad.sql > /dev/null
